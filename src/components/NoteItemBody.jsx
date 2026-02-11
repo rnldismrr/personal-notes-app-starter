@@ -3,7 +3,7 @@ import parser from 'html-react-parser';
 
 function NoteItemBody({ body }) {
   return (
-    <div className="note-item__body">
+    <div className="note-item__body rich-text-body">
       {parser(body)}
     </div>
   );
