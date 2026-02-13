@@ -37,20 +37,25 @@ class NoteInput extends React.Component {
   render() {
     return (
       <div className="add-new-page__input">
-        <input 
-          className="add-new-page__input__title" 
-          placeholder="Catatan rahasia"
+        <input
+          className="add-new-page__input__title"
+          placeholder="Judul catatan..."
           value={this.state.title}
           onChange={this.onTitleChangeHandler}
         />
         <div
           className="add-new-page__input__body"
-          data-placeholder="Sebenarnya saya adalah ...."
+          data-placeholder="Tulis isi catatanmu di sini..."
           contentEditable
           onInput={this.onBodyInputHandler}
         />
         <div className="add-new-page__action">
-          <button className="action" type="button" title="Simpan" onClick={this.onSubmitHandler}>
+          <button
+            className="action"
+            type="button"
+            title="Simpan"
+            onClick={this.onSubmitHandler}
+          >
             ✓
           </button>
         </div>
