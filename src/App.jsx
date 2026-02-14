@@ -1,65 +1,72 @@
-import React from 'react';
-import { Route, Routes } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import Navigation from './components/Navigation';
 import HomePage from './pages/HomePage';
+import ArchivePage from './pages/ArchivePage';
 import DetailPage from './pages/DetailPage';
 import AddPage from './pages/AddPage';
-import ArchivePage from './pages/ArchivePage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
 import NotFoundPage from './pages/NotFoundPage';
-import {
-  getActiveNotes,
-  getArchivedNotes,
-  addNote,
-  deleteNote,
-  archiveNote,
-  unarchiveNote,
-} from './utils';
+import LoadingIndicator from './components/LoadingIndicator';
+import { getUserLogged, putAccessToken } from './utils/network-data';
 
 function App() {
-  const [notes, setNotes] = React.useState(getActiveNotes());
-  const [archivedNotes, setArchivedNotes] = React.useState(getArchivedNotes());
+  const [authedUser, setAuthedUser] = useState(null);
+  const [initializing, setInitializing] = useState(true);
 
-  function onAddNoteHandler({ title, body }) {
-    addNote({ title, body });
-    setNotes(getActiveNotes());
+  useEffect(() => {
+    async function fetchUser() {
+      const { error, data } = await getUserLogged();
+      if (!error) {
+        setAuthedUser(data);
+      }
+      setInitializing(false);
+    }
+    fetchUser();
+  }, []);
+
+  function onLoginSuccess() {
+    getUserLogged().then(({ error, data }) => {
+      if (!error) {
+        setAuthedUser(data);
+      }
+    });
   }
 
-  function onDeleteHandler(id) {
-    deleteNote(id);
-    setNotes(getActiveNotes());
-    setArchivedNotes(getArchivedNotes());
+  function onLogout() {
+    setAuthedUser(null);
+    putAccessToken('');
   }
 
-  function onArchiveHandler(id) {
-    archiveNote(id);
-    setNotes(getActiveNotes());
-    setArchivedNotes(getArchivedNotes());
+  if (initializing) {
+    return <LoadingIndicator />;
   }
 
-  function onUnarchiveHandler(id) {
-    unarchiveNote(id);
-    setNotes(getActiveNotes());
-    setArchivedNotes(getArchivedNotes());
+  if (!authedUser) {
+    return (
+      <div className="app-container">
+        <Navigation user={null} onLogout={onLogout} />
+        <main>
+          <Routes>
+            <Route path="/" element={<LoginPage onLoginSuccess={onLoginSuccess} />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+      </div>
+    );
   }
 
   return (
     <div className="app-container">
-      <Navigation />
+      <Navigation user={authedUser} onLogout={onLogout} />
       <main>
         <Routes>
-          <Route path="/" element={<HomePage notes={notes} />} />
-          <Route path="/archives" element={<ArchivePage notes={archivedNotes} />} />
-          <Route path="/notes/new" element={<AddPage addNote={onAddNoteHandler} />} />
-          <Route
-            path="/notes/:id"
-            element={
-              <DetailPage
-                onDelete={onDeleteHandler}
-                onArchive={onArchiveHandler}
-                onUnarchive={onUnarchiveHandler}
-              />
-            }
-          />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/archives" element={<ArchivePage />} />
+          <Route path="/notes/new" element={<AddPage />} />
+          <Route path="/notes/:id" element={<DetailPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

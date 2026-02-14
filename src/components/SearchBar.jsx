@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { useContext } from 'react';
+import { LanguageContext } from '../context/LanguageContext';
 
 function SearchBar({ keyword, keywordChange }) {
+  const { t } = useContext(LanguageContext);
+
   return (
     <div className="search-bar">
       <input
         type="text"
-        placeholder="Cari catatan berdasarkan judul..."
+        placeholder={t.searchPlaceholder}
         value={keyword}
         onChange={(e) => keywordChange(e.target.value)}
       />
